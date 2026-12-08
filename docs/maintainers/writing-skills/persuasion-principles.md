@@ -1,7 +1,7 @@
 # Persuasion Principles for Skill Design
 
 > Historical research reference, not current authoring policy. Its imperative
-> examples do not override [Writing Skills](SKILL.md) or project instructions.
+> examples do not override [Writing Skills](README.md) or project instructions.
 
 ## Overview
 

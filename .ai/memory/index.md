@@ -20,7 +20,7 @@
 ## 模块与关键条目
 
 - 工作流哲学 | `skills/` | judgment-first、routing → [2026-07-21 Skills 工作流采用 Judgment-First 与有界 Review](decisions.md#dec-20260721-01)；[2026-07-21 把 Agent 当作聪明的智能体](conventions.md#conv-20260721-01)
-- Skill 迭代 | `skills/writing-skills/` | 真实反馈、验证成本 → [2026-07-21 Skill 修改采用一次编辑一次自审](conventions.md#conv-20260721-02)；[2026-07-21 Skills 不维护持久测试并停止默认模型验证](decisions.md#dec-20260721-02)
+- Skill 迭代 | [仓库维护指南](../../docs/maintainers/writing-skills/README.md) | 真实反馈、验证成本 → [2026-07-21 Skill 修改采用一次编辑一次自审](conventions.md#conv-20260721-02)；[2026-07-21 Skills 不维护持久测试并停止默认模型验证](decisions.md#dec-20260721-02)
 - 日常路由 | `skills/using-superpowers/` | 普通问答、只读准备 → [2026-07-21 日常问答走 No Task Skill 且 Prompt 瘦身不得弱化注释契约](conventions.md#conv-20260721-03)；[2026-05-21 预热型请求不触发 brainstorming](conventions.md#conv-20260521-03)
 - 代码质量 | `skills/type-driven-verification/` | Rust 哲学、核心说明 → [2026-07-14 Rust 哲学只评价代码产出并按目标语言能力适配](conventions.md#conv-20260714-01)；[2026-07-15 核心代码说明由 type-driven-verification 单一拥有](conventions.md#conv-20260715-01)；[2026-07-07 Skill 写代码时的注释原则](conventions.md#conv-20260707-01)
 - 后端服务 | `skills/type-driven-verification/` | 用例、事务、数据归属 → [2026-08-27 后端业务服务采用用例驱动的事务型应用服务规范](decisions.md#dec-20260827-01)

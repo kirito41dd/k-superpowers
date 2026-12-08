@@ -11,6 +11,8 @@ semantics and regressions; they are not an implementation ritual.
 
 ## Design Questions
 
+Design away complexity and avoid adding more to fix bugs.
+
 For consequential domain logic, interfaces, untrusted inputs, protocols, state,
 resources, or significant error boundaries, consider the applicable questions:
 

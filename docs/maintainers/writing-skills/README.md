@@ -1,8 +1,3 @@
----
-name: writing-skills
-description: Use when creating, editing, reviewing, or verifying skills and their behavior before deployment
----
-
 # Writing Skills
 
 Skill text guides an intelligent agent; it is not deterministic application

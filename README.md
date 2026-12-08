@@ -36,7 +36,7 @@ Skill 文本是给持续进化的智能体使用的行为指导，不以固定�
 - `idiomatic-rust` 是本仓库独立维护的 Rust skill，用于日常实现、审查和语言相关诊断。规则可来自 Rust 官方文档、社区项目和实际工程经验。BeautifulRust 是首个持续跟踪的来源。[Rust skill](skills/idiomatic-rust/SKILL.md) · [实践来源与取舍](docs/upstreams/idiomatic-rust.md)
 
 - `using-superpowers` 负责区分问答、设计和实现。需要计划时，可由主 Agent 分阶段执行，也可委派边界清晰的任务。默认在当前工作区交付未提交的改动。
-- `brainstorming` 解决未定设计，`preparing-technical-review` 帮团队理解并决定已有方向。需要分阶段交付时再写清依赖和验收条件。计划可直接在对话中使用，需要交接或用户要求时再落盘。
+- `brainstorming` 用于澄清尚未确定的设计。需要分阶段交付时再写清依赖和验收条件。计划可直接在对话中使用，需要交接或用户要求时再落盘。
 - 人通过 spec 评审和维护行为约定，已有文档优先更新，默认随获准提交的实现交付。Agent 通过 plan 接手依赖、步骤和验证。可参见 [5.5.0 研发工作流设计](docs/superpowers/specs/2026-11-18-development-workflow-design.md)。
 - `type-driven-verification`：采用类型优先、风险驱动验证，并单一拥有测试准入、核心代码与核心测试说明合同。测试优先覆盖稳定领域不变量和不同失败类型，合并等价排列、避免跨层重复与偶然实现耦合；保留的核心测试靠行为化命名和结构表达契约，只为非显然不变量、回归背景、特殊 fixture/顺序或关键断言后果补充说明。
 - `reasoning-based-testing`：从业务预期出发，由不继承主会话的 Agent 沿固定源码的真实调用链发现遗漏、矛盾和错误行为，重点关注事件历史、状态转换、多条读写路径及跨月、到期、迁移、重试。可与运行验证配合，初轮隔离已有结论；问题核实后按授权修复并定向复核。目标是发现缺陷，是否保留单测另由测试准入决定。
@@ -44,7 +44,6 @@ Skill 文本是给持续进化的智能体使用的行为指导，不以固定�
 - `requesting-code-review` 用于明确要求的审查，以及权限、持久化、跨模块契约等失败代价高的变更。可稳定复现、影响局部且已有修复证据的小 bug 可由实现者自审交付。阻断项需要修复时，原 Reviewer 定向复核。
 - `receiving-code-review`：普通反馈核实后按授权修改、验证和反馈，不因收到建议而新建 finding ledger 或 Closure；已有正式 Review 继承原生命周期，修复本身仍按独立 Review trigger 判断。
 - `systematic-debugging`：优先建立 feedback loop，在拥有不变量的边界修复，额外防护只针对独立的剩余风险；无法复现的生产/外部问题允许证据化、带置信度诊断，无验证不声称 fixed，按信息增益而非固定次数停止。
-- `writing-skills` 按真实使用反馈迭代提示词。Git 范围、快照和清理等确定性脚本用可重复的行为检查验证。
 - `CLAUDE.md`：保留项目核心原则和托管记忆入口；记忆操作规则统一维护在 `.ai/memory/policy.md`。
 - `.ai/memory/`：记录本 fork 的长期决策、约定、坑点和术语。
 - `docs/skills-overview.zh.md`：从用户角度介绍整套工作方式、各 Skill 分工和权限边界。
@@ -134,7 +133,7 @@ codex plugin list | grep k-superpowers
 预期能看到：
 
 ```text
-k-superpowers@k-superpowers-dev  installed, enabled  5.6.1
+k-superpowers@k-superpowers-dev  installed, enabled  5.6.2
 ```
 
 本地 marketplace 的结构是：

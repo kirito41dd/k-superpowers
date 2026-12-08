@@ -25,8 +25,7 @@ as its acceptance criterion.
 Choose the skill that serves the requested outcome. Use an explicitly named
 skill where applicable. These distinctions matter in daily work:
 
-- Explore an unsettled design with `k-superpowers:brainstorming`. Turn an
-  existing direction into meeting material with `k-superpowers:preparing-technical-review`.
+- Explore an unsettled design with `k-superpowers:brainstorming`.
 - Investigate a symptom with `k-superpowers:systematic-debugging`. To trace
   expected business cases independently against source, use `k-superpowers:reasoning-based-testing`.
 - Use `k-superpowers:writing-plans` for a requested plan or useful handoff.
@@ -39,7 +38,7 @@ skill where applicable. These distinctions matter in daily work:
   `k-superpowers:idiomatic-rust`.
 - Use `k-superpowers:requesting-code-review` when the risk or request calls for
   independent judgment, and `k-superpowers:receiving-code-review` for supplied
-  findings. Use `k-superpowers:writing-skills` for skill authoring or review.
+  findings.
 
 A request for diagnosis, review, design, or planning alone ends with that
 deliverable. Match completion claims to the final evidence. Use

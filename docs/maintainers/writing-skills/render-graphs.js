@@ -92,9 +92,8 @@ function main() {
     console.error('Options:');
     console.error('  --combine    Combine all diagrams into one SVG');
     console.error('');
-    console.error('Example:');
-    console.error('  ./render-graphs.js ../subagent-driven-development');
-    console.error('  ./render-graphs.js ../subagent-driven-development --combine');
+    console.error('Example from the repository root:');
+    console.error('  node docs/maintainers/writing-skills/render-graphs.js skills/subagent-driven-development --combine');
     process.exit(1);
   }
 
