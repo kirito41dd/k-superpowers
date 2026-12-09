@@ -87,6 +87,12 @@ a GitHub pull request or GitLab merge request. Determine the provider from
 repository configuration, remote context, and available authenticated tools;
 do not assume every remote is GitHub or rely on URL shape alone.
 
+Write the MR/PR title as a commit subject for the whole change. Check the
+final title against recent commit subjects in the affected module for format
+and language. If the repository uses Conventional Commits, include the type
+and follow its scope convention, e.g. `feat(billing): 支持按月订阅`.
+Pass this title explicitly when creating the request.
+
 For the first push of a new branch in the same GitLab project, create the merge
 request with GitLab push options before looking for or invoking `glab`:
 
@@ -94,7 +100,7 @@ request with GitLab push options before looking for or invoking `glab`:
 git push -u origin <feature> \
   -o merge_request.create \
   -o merge_request.target=<base> \
-  -o 'merge_request.title=<title>' \
+  -o 'merge_request.title=<commit-style-title>' \
   -o 'merge_request.description=<description-with-escaped-newlines>'
 ```
 
@@ -116,14 +122,14 @@ is already pushed with no new update, do not attempt a no-op push solely to send
 push options. For that case, or when richer metadata, reviewers, labels,
 milestones, fork targeting, an existing merge request, or an unsafe push-option
 description requires it, use authenticated `glab` or the GitLab API. If neither
-is available, report the missing capability or provide a manual creation link;
-do not guess commands.
+is available, report the missing capability or provide a manual creation link
+with the prepared title.
 
 For GitHub:
 
 ```bash
 git push -u <source-remote> <feature>
-gh pr create --base <base> --head <published-head> --title "<title>" --body-file <body-file>
+gh pr create --base <base> --head <published-head> --title "<commit-style-title>" --body-file <body-file>
 ```
 
 For another or unknown provider, use its known native CLI/API when available;
