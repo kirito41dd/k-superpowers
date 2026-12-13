@@ -38,12 +38,48 @@ git commit -m '<subject>'
 Report the commit SHA and subject. A COMMIT action does not authorize amend,
 push, merge, PR, or cleanup.
 
+## CLEANUP
+
+For a request to clean up unused worktrees, list registered worktrees in the
+requested repositories with `git worktree list --porcelain`. Prefer large idle checkouts.
+Check for ongoing use and confirm the task is finished or explicitly retired.
+Age, clean status and a merged branch alone cannot establish inactivity.
+Preserve the primary and current worktrees, active sessions, locked checkouts
+and work of uncertain ownership. Leave every branch intact. For detached
+HEAD, verify the commit is reachable from a retained ref before removal.
+
+Apply [Worktree Removal](#worktree-removal) to each candidate. The cleanup
+request covers eligible worktrees without a discard prompt. Skip doubtful
+ones, continue with the rest and report what was removed or kept and why.
+Check free space before and after on the relevant volume when space matters.
+Label size estimates separately from measured change.
+
 ## Worktree Removal
 
-Submodules alone do not block cleanup. If ordinary `git worktree remove` fails
-only because submodules exist, retry once with `--force` after provenance
-matches and a status check including untracked files and submodules is empty.
-Never force a dirty, locked, unowned, or differently failing worktree.
+Use these checks for CLEANUP, post-merge cleanup and DISCARD. Work from a
+retained checkout of the same repository. Confirm the registered path, branch
+and HEAD still match the intended idle worktree. For a manual checkout,
+require [worktree-provenance](../using-git-worktrees/scripts/worktree-provenance)
+`inspect PATH` to return `manual-owned`. Use only the native cleanup handle
+for a platform checkout, and only if it preserves everything outside scope.
+Never infer branch ownership from checkout provenance.
+
+From the retained checkout, run this skill's [read-only check](scripts/worktree-check)
+as `<skill-dir>/scripts/worktree-check "$path"` with the candidate's absolute
+path. It includes initialized submodules. Exit 0 found no local changes or ignored
+paths. Exit 3 with an inventory calls for inspecting those paths, including
+grouped directories. Continue if all are reproducible build outputs or
+disposable caches. Preserve local configuration, drafts and uncertain items
+by skipping that checkout. Skip on any other failure or incomplete inventory.
+Check for unique work in submodules too. Recheck immediately before removal
+if activity or contents change. Never stash or clean files to qualify.
+
+For an eligible manual checkout use `git worktree remove "$path"`. If Git
+refuses solely because of initialized submodules, repeat the ownership and
+content checks, then retry once with `--force` only if they still pass.
+Never force a dirty, locked, unowned or differently failing checkout.
+Verify removal against the worktree list. Keep the branch if its ownership,
+identity or separate deletion authority is unclear.
 
 ## MERGE
 
@@ -55,30 +91,34 @@ branch names and absolute paths below.
 
 ```bash
 git -C "$base_checkout" switch "$base"
-git -C "$base_checkout" pull
+git -C "$base_checkout" pull --ff-only
 git -C "$feature_checkout" switch "$feature"
-git -C "$feature_checkout" rebase "$base"
-<verify the rebased feature in "$feature_checkout">
+```
+
+Before rebasing, identify which commits the updated base would cause Git
+to rewrite. Check publication using available remote refs and branch or PR
+history. A missing upstream alone proves nothing. If any affected commits
+were published, obtain explicit rewrite authority first. Resolve material
+uncertainty before rewriting. Skip rebase when the base is already an
+ancestor of the feature. Otherwise, once authorized, run
+`git -C "$feature_checkout" rebase "$base"`.
+
+```bash
+<verify the resulting feature in "$feature_checkout">
 git -C "$base_checkout" switch "$base"
 git -C "$base_checkout" merge --ff-only "$feature"
 <verify the merged result in "$base_checkout">
 ```
 
-Keep the checkout that now holds the base. When a separate feature checkout
-is eligible for manual cleanup, verify the merged result first, then:
+Keep the checkout that now holds the base. Only after successful integration
+and verification may a separate, finished checkout go through
+[Worktree Removal](#worktree-removal). Preserve the feature branch by default.
+If deletion of that exact local branch was also requested, verify its tip
+still matches the integrated commit and use `git branch -d`. Stop on refusal.
 
-```bash
-<worktree-provenance> inspect "$feature_checkout"
-git -C "$base_checkout" worktree remove "$feature_checkout"
-git -C "$base_checkout" branch -d "$feature"
-```
-
-The `git pull` is intentionally retained. Do not clean up if checkout, pull,
-rebase, fast-forward merge, verification, or provenance inspection fails. A
-rebase conflict stops this action for resolution; do not fall back to merging
-the base into the feature. If the feature was already published, do not
-force-push the rewritten branch without separate explicit authorization; when
-authorized, prefer `--force-with-lease` over `--force`.
+Stop on a failed update or rebase conflict. Do not merge the base into the
+feature as a fallback. Force-pushing needs separate explicit authorization
+even after an approved rewrite. Prefer `--force-with-lease` when authorized.
 
 ## PR
 
@@ -139,12 +179,8 @@ For detached HEAD, first create/push the explicitly chosen branch name.
 
 ## DISCARD
 
-After exact `discard` confirmation, remove only a verified owned worktree, then:
-
-```bash
-<worktree-provenance> inspect "$WORKTREE_PATH"
-git -C "$MAIN_ROOT" worktree remove "$WORKTREE_PATH"
-git -C "$MAIN_ROOT" branch -D <feature>
-```
-
-Never delete an unowned or platform-owned workspace with manual Git commands.
+Show the exact worktree and commits to discard. Include a named branch
+only if the user requested its deletion. After exact `discard` confirmation
+apply [Worktree Removal](#worktree-removal). Stop if removal fails.
+Use `git branch -D` only for the explicitly confirmed local branch after
+rechecking its name and tip. A detached checkout has no branch to delete.

@@ -1,6 +1,6 @@
 ---
 name: finishing-a-development-branch
-description: Use when the user requests a local commit, merge, PR, or a branch/worktree retention, discard, or cleanup decision
+description: Use when the user requests a local commit, merge, PR or MR, branch retention or discard, or cleanup of unused worktrees to free disk space
 ---
 
 # Finishing A Development Branch
@@ -31,19 +31,21 @@ Use semantic actions; numeric menu positions are presentation only:
 
 | State | Actions |
 |-------|---------|
-| Named branch | `COMMIT`, `MERGE`, `PR`, `KEEP`, `DISCARD` |
-| Detached HEAD | `COMMIT`, `PR`, `KEEP`, `DISCARD` |
+| Named branch | `COMMIT`, `MERGE`, `PR`, `KEEP`, `CLEANUP`, `DISCARD` |
+| Detached HEAD | `COMMIT`, `PR`, `KEEP`, `CLEANUP`, `DISCARD` |
 
 - `COMMIT`: stage only the verified, authorized paths and create a local commit;
   preserve workspace and do not infer push, merge, PR, amend, or cleanup.
-- `MERGE`: update the local base, rebase the feature onto it, verify, then
-  fast-forward the base and verify the integrated result. Stop on conflicts;
-  clean up only if ownership permits.
+- `MERGE`: update the local base, check rewrite authority before any rebase,
+  verify, then fast-forward the base and verify the integrated result. Stop on
+  conflicts. Preserve branches and apply the shared worktree removal checks.
 - `PR`: push and create the provider's review request (for example, a GitHub
   pull request or GitLab merge request) only with this explicit selection;
   preserve workspace. Choose the provider-specific path from repository and
   remote context instead of assuming GitHub.
 - `KEEP`: preserve branch and workspace.
+- `CLEANUP`: reclaim space from verified idle worktrees. Keep their branches
+  and commits. A request to list candidates or estimate space is read-only.
 - `DISCARD`: show branch, commits, and workspace, then require exact `discard`
   confirmation before deletion.
 
@@ -54,8 +56,9 @@ shared guidance in `git-actions.md` before the first Git command for that
 action. Do this at execution time even if the parent skill was read earlier or
 a context summary says it was loaded; do not execute from memory.
 
-Failure stops the selected action; do not continue into cleanup after failed
-merge, push, PR, or verification.
+Failure stops the affected action. Do not continue into cleanup after failed
+merge, push, PR, or verification. For standalone `CLEANUP`, skip an unsafe
+candidate and continue with independent ones.
 
 Rebasing is the default when the base advanced during development; do not merge
 the base into the feature merely to synchronize it. Rewriting an already
@@ -68,5 +71,6 @@ authorization.
 - `platform-owned(handle/tool)`: invoke only the platform cleanup mechanism.
 - `unowned`: preserve and report the path.
 
-Directory names never prove ownership. COMMIT, PR, and KEEP always preserve
-workspace.
+Worktree ownership never grants branch deletion authority. Apply
+[Worktree Removal](git-actions.md#worktree-removal) even for a clean, owned
+checkout. COMMIT, PR, and KEEP always preserve the workspace.

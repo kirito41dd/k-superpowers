@@ -43,4 +43,5 @@ skill where applicable. These distinctions matter in daily work:
 
 A request for diagnosis, review, design, or planning alone ends with that
 deliverable. Match completion claims to the final evidence. Use
-`k-superpowers:finishing-a-development-branch` for a requested Git action.
+`k-superpowers:finishing-a-development-branch` for a requested Git action,
+including freeing disk space by cleaning up unused worktrees.

@@ -1,11 +1,14 @@
 ---
 name: using-git-worktrees
-description: Use when approved work materially benefits from workspace isolation or the user explicitly requests a worktree
+description: Use when creating a worktree or deciding whether approved work benefits from workspace isolation
 ---
 
 # Using Git Worktrees
 
 ## Workspace Decision
+
+For cleanup of existing worktrees, use
+[`CLEANUP`](../finishing-a-development-branch/git-actions.md#cleanup).
 
 Use isolation when a task needs a separate build, reproducible baseline,
 independent delivery or rollback. A shared checkout supports parallel tasks
@@ -73,7 +76,8 @@ unrelated code or present a failing baseline as passing.
 
 ## Cleanup Handoff
 
-Before changing cwd, save canonical worktree path and ownership state.
-`finishing-a-development-branch` may remove a manual worktree only after
-`worktree-provenance inspect PATH` returns `manual-owned`; platform-owned uses
-only the native cleanup handle; unowned is preserved.
+Save the canonical worktree path and ownership state. The marker identifies
+the checkout only. It says nothing about who owns its branch, whether the
+work is finished or which local files can be removed. Follow the shared
+[removal checks](../finishing-a-development-branch/git-actions.md#worktree-removal)
+before cleanup.

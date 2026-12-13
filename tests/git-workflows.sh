@@ -7,6 +7,8 @@ export LC_ALL=C GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null
 root=$(cd "$(dirname "$0")/.." && pwd)
 snapshot="$root/skills/subagent-driven-development/scripts/task-snapshot"
 package="$root/skills/requesting-code-review/scripts/review-package"
+provenance="$root/skills/using-git-worktrees/scripts/worktree-provenance"
+check="$root/skills/finishing-a-development-branch/scripts/worktree-check"
 scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT
 git init -q "$scratch/repo"
@@ -19,6 +21,12 @@ reject() {
     echo "unexpected success: $*" >&2
     exit 1
   fi
+}
+
+expect_ignored_paths() {
+  local status=0
+  "$check" "$1" > "$scratch/inventory" || status=$?
+  test "$status" = 3
 }
 
 printf 'base\n' > a
@@ -44,6 +52,19 @@ git update-index --assume-unchanged a
 reject "$snapshot" capture-working "$scratch/hidden" "$scratch/scope"
 reject "$snapshot" verify-working "$baseline" "$scratch/scope"
 git update-index --no-assume-unchanged a
+# Review packages must not silently omit edits hidden by local index flags.
+# An unrelated flagged file does not invalidate a narrower review.
+printf 'b\0' > "$scratch/only-b"
+for flag in assume-unchanged skip-worktree; do
+  git update-index "--$flag" a
+  printf 'hidden edit\n' >> a
+  reject "$package" working-tree HEAD "$scratch/scope" "$scratch/hidden.md"
+  grep -Fq 'index flags' "$scratch/rejection"
+  test ! -e "$scratch/hidden.md"
+  "$package" working-tree HEAD "$scratch/only-b" "$scratch/visible.md"
+  git update-index "--no-$flag" a
+  printf 'base\n' > a
+done
 git update-index --assume-unchanged existing
 printf 'replacement\n' > existing
 reject "$snapshot" verify-working "$baseline" "$scratch/scope"
@@ -146,4 +167,45 @@ printf 'replaced\n' > sub/a
 reject "$snapshot" verify-working "$scratch/parent-baseline" "$scratch/parent-scope"
 printf 'user edit\n' > sub/a
 "$snapshot" verify-working "$scratch/parent-baseline" "$scratch/parent-scope"
+
+# The branch predates the checkout. Reclaim the disposable build output
+# with the checkout and leave the original branch and tip intact.
+wt="$scratch/idle checkout"
+git branch retained "$base"
+git worktree add -q "$wt" retained
+reject "$check" .
+reject "$provenance" inspect "$wt"
+"$provenance" write "$wt"
+git worktree lock "$wt"
+reject "$check" "$wt"
+git worktree unlock "$wt"
+git -C "$wt" update-index --assume-unchanged a
+reject "$check" "$wt"
+git -C "$wt" update-index --no-assume-unchanged a
+"$check" "$wt"
+printf 'output/\n' >> .git/info/exclude
+mkdir "$wt/output"
+printf 'reproducible build\n' > "$wt/output/artifact"
+test -z "$(git -C "$wt" status --porcelain)"
+expect_ignored_paths "$wt"
+grep -Fxq 'output/' "$scratch/inventory"
+"$provenance" inspect "$wt"
+git worktree remove "$wt"
+test "$(git rev-parse retained)" = "$base"
+
+# Ignored files can contain unique work even when both Git statuses are clean.
+wt="$scratch/with submodule"
+git worktree add -q --detach "$wt" HEAD
+git -C "$wt" -c protocol.file.allow=always submodule update -q --init
+printf 'draft\n' > "$wt/local.cfg"
+printf 'draft.txt\n' >> "$(git -C "$wt/sub" rev-parse --absolute-git-dir)/info/exclude"
+printf 'notes\n' > "$wt/sub/draft.txt"
+test -z "$(git -C "$wt" status --porcelain --ignore-submodules=none)"
+expect_ignored_paths "$wt"
+grep -Fxq 'local.cfg' "$scratch/inventory"
+grep -Fxq 'draft.txt' "$scratch/inventory"
+printf 'not ignored\n' > "$wt/sub/extra"
+reject "$check" "$wt"
+grep -Fq 'local changes or untracked files' "$scratch/rejection"
+test -f "$wt/sub/draft.txt"
 echo "Git workflow regression checks passed"

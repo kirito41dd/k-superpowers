@@ -41,6 +41,7 @@ Skill 文本是给持续进化的智能体使用的行为指导，不以固定�
 - `type-driven-verification`：采用类型优先、风险驱动验证，并单一拥有测试准入、核心代码与核心测试说明合同。测试优先覆盖稳定领域不变量和不同失败类型，合并等价排列、避免跨层重复与偶然实现耦合；保留的核心测试靠行为化命名和结构表达契约，只为非显然不变量、回归背景、特殊 fixture/顺序或关键断言后果补充说明。
 - `reasoning-based-testing`：从业务预期出发，由不继承主会话的 Agent 沿固定源码的真实调用链发现遗漏、矛盾和错误行为，重点关注事件历史、状态转换、多条读写路径及乱序、超时、迁移、重试。可与运行验证配合，初轮隔离已有结论；问题核实后按授权修复并定向复核。目标是发现缺陷，是否保留单测另由测试准入决定。
 - `subagent-driven-development` 默认交付未提交的改动。接口和输入已稳定、读写互不干扰的任务可以在同一工作区并行。主 Agent 统一检查范围、运行集成验证，只有获得授权才提交。独立构建、交付或撤回需要隔离时再用 worktree。
+- 要求清理无用工作区时，Agent 优先释放大型闲置 worktree 占用的空间，保留分支和用户文件。参见 [5.8.0 工作区清理设计](docs/superpowers/specs/2026-12-13-worktree-cleanup-design.md)。
 - `requesting-code-review` 默认由当前 Agent 审查代码。明确要求独立审查或变更失败代价高时，由独立 Reviewer 按同一套标准审查。修复后沿用原记录定向复核。参见 [5.7.0 代码审查设计](docs/superpowers/specs/2026-12-13-code-review-design.md)。
 - `receiving-code-review`：普通反馈核实后按授权修改、验证和反馈，不因收到建议而新建 finding ledger 或 Closure；已有正式 Review 继承原生命周期，修复本身仍按独立 Review trigger 判断。
 - `systematic-debugging`：优先建立 feedback loop，在拥有不变量的边界修复，额外防护只针对独立的剩余风险；无法复现的生产/外部问题允许证据化、带置信度诊断，无验证不声称 fixed，按信息增益而非固定次数停止。
@@ -133,7 +134,7 @@ codex plugin list | grep k-superpowers
 预期能看到：
 
 ```text
-k-superpowers@k-superpowers-dev  installed, enabled  5.7.0
+k-superpowers@k-superpowers-dev  installed, enabled  5.8.0
 ```
 
 本地 marketplace 的结构是：

@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# Read-only inventory for a linked checkout. The caller decides ownership,
+# whether work is finished and whether every ignored item is disposable.
+set -euo pipefail
+unset CDPATH
+export GIT_OPTIONAL_LOCKS=0 LC_ALL=C
+[ "$#" -eq 1 ] || { echo "usage: worktree-check WORKTREE_PATH" >&2; exit 2; }
+while IFS= read -r key; do unset "$key"; done < <(git rev-parse --local-env-vars)
+caller=$(git rev-parse --path-format=absolute --git-dir)
+common=$(git rev-parse --path-format=absolute --git-common-dir)
+cd -P -- "$1"
+target=$(git rev-parse --path-format=absolute --git-dir)
+[ "$(git rev-parse --show-toplevel)" = "$PWD" ] &&
+  [ "$(git rev-parse --path-format=absolute --git-common-dir)" = "$common" ] &&
+  [ "$target" != "$common" ] && [ "$target" != "$caller" ] ||
+  { echo "expected another linked worktree of this repository" >&2; exit 1; }
+[ ! -e "$target/locked" ] || { echo "locked worktree" >&2; exit 1; }
+
+inspect_checkout() (
+  cd -P -- "$1"
+  printf 'Checking %q\n' "$PWD" >&2
+  dir=$(git rev-parse --path-format=absolute --git-dir)
+  for state in MERGE_HEAD CHERRY_PICK_HEAD REVERT_HEAD rebase-apply rebase-merge sequencer BISECT_START index.lock; do
+    [ ! -e "$dir/$state" ] || { echo "operation in progress: $state" >&2; exit 1; }
+  done
+  # Git status can hide local edits behind index flags.
+  git ls-files -v -z | perl -0ne '
+    if (/^(S|[a-z]) /) { die "index flags require separate inspection\n" }
+  '
+  dirty=$(git status --porcelain=v1 --untracked-files=normal --ignore-submodules=none)
+  if [ -n "$dirty" ]; then
+    printf 'local changes or untracked files:\n%s\n' "$dirty" >&2
+    exit 1
+  fi
+  # Group ignored directories so a large build cache stays easy to inspect.
+  items=$(git ls-files --others --ignored --exclude-standard --directory --no-empty-directory)
+  if [ -n "$items" ]; then
+    printf 'Ignored paths in %q\n%s\n' "$PWD" "$items"
+  fi
+)
+
+# Inspect every child before returning the inventory. A dirty child takes
+# precedence over an ignored cache in the parent.
+ignored=$(
+  set -e
+  inspect_checkout .
+  git submodule foreach --quiet --recursive 'printf "%s\0" "$displaypath"' |
+    while IFS= read -r -d '' module; do
+      inspect_checkout "$module"
+    done
+)
+if [ -n "$ignored" ]; then
+  printf '%s\n' "$ignored"
+  # A caller must classify these paths before proceeding with removal.
+  exit 3
+fi

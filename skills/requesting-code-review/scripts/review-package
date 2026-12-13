@@ -71,6 +71,15 @@ tmp="${out}.tmp.$$"; before="${tmp}.before"; after="${tmp}.after"
 trap 'rm -f "$tmp" "$before" "$after"' EXIT
 fingerprint() {
   [ "$(git rev-parse HEAD)" = "$head" ] || { echo "HEAD changed while packaging" >&2; return 1; }
+  # A clean diff cannot establish the contents of paths hidden from Git.
+  # Check the scoped index before and after packaging without changing flags.
+  git ls-files -v -z -- "${scope[@]}" | while IFS= read -r -d '' entry; do
+    case "$entry" in
+      'S '*|[a-z]' '*)
+        printf 'index flags can hide working-tree edits: %q\n' "${entry#* }" >&2
+        exit 1 ;;
+    esac
+  done || return 1
   {
     git rev-parse HEAD
     git diff --binary -- "${scope[@]}"

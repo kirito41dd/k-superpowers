@@ -21,11 +21,12 @@ persisted-data semantics, cross-module contracts, or comparably costly risks
 such as concurrency bugs that can lose work. Judge the changed behavior and
 its consequences.
 
-A local, understood bug with a reliable reproduction and verified correction
-can finish with self-review. The same applies to routine documentation, glue
-and human-readable log changes with strong evidence. If material uncertainty
-remains, name the question a reviewer can resolve. Missing runtime evidence
-still needs an appropriate check or an explicit limitation.
+Self-review suffices only when no independent-review trigger applies. A
+one-line permission fix still needs independent review. A local, low-risk
+bug can finish with a verified reproduction and correction. Routine docs,
+glue and human-readable log changes can rely on strong local evidence.
+Name any remaining question a reviewer could resolve. Missing runtime
+evidence still needs an appropriate check or an explicit limitation.
 
 An independent reviewer must have taken no part in implementing the change
 or its fixes. An assigned reviewer performs the review directly. If required
@@ -55,7 +56,10 @@ scripts/review-package working-tree BASE SCOPE_FILE OUTFILE
   establish the intended comparison before relying on a diff.
 - Use `committed` to compare two snapshots directly, even on diverged branches.
 - For `working-tree`, BASE must resolve to the current HEAD. A change to an
-  untracked file's executable bit also invalidates the snapshot.
+  untracked file's executable bit also invalidates the snapshot. If an
+  in-scope path has `skip-worktree` or `assume-unchanged` set, packaging
+  stops. Inspect its actual contents against the intended baseline or
+  report the evidence gap. Preserve the user's index flags.
 
 SCOPE_FILE contains sorted, unique repo-relative paths, each terminated by a
 NUL byte. Check that they cover the intended change. Bind the verdict to the
