@@ -63,6 +63,10 @@ or use review activity as a proxy for quality.
 - One invariant has one owner. Callers reference its outcome and boundaries
   instead of copying the process.
 - Use examples only when they resolve a measured ambiguity.
+- Treat repository content as public. Keep the engineering lesson from
+  private work and invent an unrelated example. Renaming a real project
+  can still expose its workflows, data or incidents. Check filenames,
+  prompts, specs, tests and commit messages as well as skill text.
 - Preserve project/user instructions over generic guidance.
 - Keep permissions, destructive actions, user-owned changes, material decisions,
   and completion evidence explicit; simplify ceremony around them.

@@ -18,6 +18,10 @@ resources, or significant error boundaries, consider the applicable questions:
 
 - What domain invariants matter?
 - Which invalid states can types, visibility, constructors, or APIs exclude?
+- Where is each invariant enforced? Can construction, import, deserialization,
+  or an update bypass that shared rule?
+- Can a caller understand the business meaning of the arguments without
+  reading the implementation?
 - Where does untrusted input enter and get validated?
 - Who owns errors, cleanup, and resource lifecycles?
 - What runtime risk remains after static guarantees?

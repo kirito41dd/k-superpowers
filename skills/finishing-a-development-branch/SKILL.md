@@ -16,10 +16,12 @@ verification. Reuse current evidence or obtain the missing checks. Apply
 relevant diff. Complete a required review when no valid result covers that diff;
 changes outside the trigger need no formal review.
 
-For `PR` or `MERGE`, bind that evidence to the actual base and feature commits.
-Check the whole outgoing change for extra commits or files and confirm it
-contains the verified implementation and any in-scope spec. If intended work
-is still staged, unstaged or untracked, use an already authorized commit or
+For `PR` or `MERGE`, bind that evidence to the actual target and feature commits.
+For a PR or MR, identify the feature's changes from the merge base to the
+feature head. Use [PR mode](../requesting-code-review/SKILL.md#evidence)
+if packaging that diff. Check the outgoing change for extra commits or files
+and confirm it contains the verified implementation and any in-scope spec.
+If intended work is still staged, unstaged or untracked, use an authorized commit or
 ask for the missing authority before publishing or integrating it. Unrelated
 local files can stay in place when the operation preserves them.
 

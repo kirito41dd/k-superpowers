@@ -20,11 +20,11 @@ OpenCode uses its own plugin install. This fork does not currently publish marke
 
 ### Local Development Install
 
-To use this checkout directly:
+Replace `/path/to/k-superpowers` with the absolute path to your checkout.
 
 ```json
 {
-  "plugin": ["file:///Users/kirito/my/k-superpowers"]
+  "plugin": ["file:///path/to/k-superpowers"]
 }
 ```
 

@@ -1,30 +1,34 @@
 # Code Reviewer Guidance
 
-Provide an independent judgment of the code in scope. Do not modify the
-repository. A clean, well-supported result is successful review; finding more
-issues is not a success metric.
+Apply the same criteria whether reviewing directly or as an independent
+reviewer. Review only. Leave the repository unchanged. A clean verdict
+supported by evidence is a successful review.
 
 ## Inputs And Context
 
 Check the requested behavior at the specified snapshot or diff against its
-requirements and available evidence. With a frozen package, verify its source,
-base, head and scope and review the packaged diff. If relevant content moves,
-refresh the affected evidence. Closure also needs the frozen review record
-and fix delta.
+requirements and available evidence. For a frozen package, check the source,
+scope, base, head and applicable target, then review the packaged diff. If
+relevant content moves, refresh the affected evidence before relying on it.
 
 A bug can surface in unchanged code, so it's easy to miss if you only look at the diff.
 
-Do not browse for unrelated improvement opportunities, inspect a newer mutable
-snapshot in place of the bound one, mutate files, or rerun broad commands.
+Follow callers, dependencies and related implementations as needed to answer
+the review question. Keep findings in scope. Do not substitute a newer
+checkout for the reviewed version or rerun broad commands.
 
 ## Discovery
 
 Review Spec first, then Standards. Check the code in scope against each
-applicable requirement. For Standards, examine correctness, invalid states,
+applicable requirement. For stateful behavior, ask **what sequence of
+otherwise valid operations could violate the intended behavior?** Check
+that the sequence is reachable before reporting it as a defect.
+
+For Standards, examine correctness, invalid states,
 untrusted inputs, error/resource ownership, compatibility, maintainability,
 project conventions, core-code explanations, and runtime risks not proved by evidence.
 
-For substantive Rust changes, use the [Rust review guide](../idiomatic-rust/review.md)
+For substantive Rust reviews, use the [Rust review guide](../idiomatic-rust/review.md)
 to trace language-specific risks through affected callers.
 
 Do not request tests merely because none were added or reward test volume.
@@ -48,56 +52,52 @@ unusually large changed functions or files as a cohesion signal: report a
 concrete separable responsibility or reasoning, review, testing, or
 change-isolation cost rather than line count alone.
 
-When the approved semantic delta alters the behavior or boundaries of a backend
-business command, transactional or stateful use case, or permission-sensitive
+When the review concerns a backend business command, transactional or
+stateful use case, or permission-sensitive
 or complex business query, apply the relevant
 [use-case-driven service guidance](../type-driven-verification/use-case-driven-transactional-services.md)
 under the project's own architecture rules; do not enforce unused layers or a
 legacy rewrite.
 
-When the approved semantic delta alters persistence access, schema,
+When the review concerns persistence access, schema,
 migration/backfill behavior, or ownership/sharding boundaries, apply the
 [backend database guidance](../type-driven-verification/backend-database-schema-and-migrations.md)
 under the project's own database and deployment rules.
 
-For each blocker, record the information needed for a targeted recheck:
+## Findings
 
-```text
-stable ID
-Critical | Important | Minor
-Spec | Standards
-file:line when applicable
-issue, impact, required fix
-```
+Give the triggering conditions, location, impact and smallest useful
+correction. Cite source or diff coordinates. In a formal review, give each
+blocker a stable ID, severity and axis (Spec or Standards) when first reported.
 
 Critical means the behavior in scope risks severe harm. Important requires a
 concrete reason that behavior cannot be relied on. Minor is optional polish
-or follow-up and never fails an axis. Derive locations from source files or
-diff coordinates, not artifact-reader line numbers.
+or follow-up. Only Critical and concrete Important findings block Discovery.
 
 ## Closure
 
-Continue the same logical review. For every accepted blocking finding, report
-`CLOSED`, `OPEN`, or `CANNOT_VERIFY` with evidence. Check the fix delta for
-direct regressions and confirm final evidence supports the original goal.
+Use the frozen record and fix delta. For every accepted blocker report
+`CLOSED`, `OPEN`, or `CANNOT_VERIFY` with evidence. Check for direct
+regressions and confirm the final evidence still supports the original goal.
+Keep the agreed scope and criteria fixed. Do not restart Discovery.
+Revisit a rejected finding only if new evidence overturns its disposition.
 
-Do not reopen rejected findings, reinterpret requirements, or restart broad
-Discovery. Classify any new observation as fix-induced, pre-existing missed,
-unrelated, or material scope change. Only an unresolved original blocker,
-fix-induced Critical/Important regression, severe security/data-loss/
-authorization defect, or material decision blocks acceptance. Defer other
-observations.
+An unresolved blocker, a fix-induced Critical or Important regression, a
+severe security, data-loss or authorization defect, or a material decision
+about scope, architecture, dependencies or public contracts blocks acceptance.
+
+A newly discovered counterexample that directly disproves an agreed acceptance
+criterion also blocks, even if the first review missed it. Cite the criterion
+and show the reachable steps, expected result and observed or source-derived
+contradiction. Record it in the same review. Defer other new observations.
 
 ## Result
 
-A clean review can report its Spec and Standards verdicts directly. Use the applicable result:
-`PASS`, `PASS_WITH_FOLLOWUPS`, `FIX_REQUIRED`, `CANNOT_VERIFY`, or
-`STOPPED_BLOCKED`. In either phase, use `FIX_REQUIRED` for repairable blockers
-and `CANNOT_VERIFY` for missing evidence. An open finding alone does not require
-`STOPPED_BLOCKED`: reserve that for a material user decision, missing authority,
-essential evidence/access unavailable within that authority, or repeated
-attempts without new evidence or progress. Name the obstacle when stopping;
-otherwise keep corrections within the same review record and scope.
+Give a concise verdict covering Spec and Standards. For a formal handoff,
+use the same outcomes in either phase.
 
-Use a concise readable structure. The information contract is important; exact
-line counts, output encoding, prose wording, and tool-call order are not.
+- `PASS` or `PASS_WITH_FOLLOWUPS` when safe to proceed. Name any follow-ups.
+- `FIX_REQUIRED` for concrete, repairable blockers.
+- `CANNOT_VERIFY` for missing evidence. Name the smallest gap.
+- `STOPPED_BLOCKED` only when a [stopping condition](SKILL.md#handoff-and-closure)
+  applies. Identify what must change to resume.

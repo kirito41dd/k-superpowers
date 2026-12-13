@@ -20,11 +20,11 @@ Verify by asking: "Tell me about your superpowers"
 
 ## Local Development Install
 
-To use this checkout directly:
+Replace `/path/to/k-superpowers` with the absolute path to your checkout.
 
 ```json
 {
-  "plugin": ["file:///Users/kirito/my/k-superpowers"]
+  "plugin": ["file:///path/to/k-superpowers"]
 }
 ```
 

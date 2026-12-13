@@ -7,8 +7,7 @@ description: Use when the user requests design work or a behavior change has unr
 
 Resolve material behavior and design choices before implementation. A clear,
 bounded implementation request can itself supply approval for the specified
-behavior and scope. Make the design proportional to the remaining decision,
-not to a template.
+behavior and scope. Match design depth to the remaining decisions.
 
 Read-only familiarization, analysis, review, status, and preparation requests
 are not design work. Perform them and stop.
@@ -30,18 +29,15 @@ material architecture, scope, dependency, public contract, compatibility,
 security, migration, or permission choice is unresolved.
 
 For a small design question, give the recommendation and the trade-off that
-matters. A clear request to implement already authorizes its specified behavior
-and scope. Follow the entry router's Direct or planning path as appropriate.
+matters.
 
 ### Compact
 
 Use for bounded multi-step or tightly coupled work that benefits from a concise
 shared design. Ask only questions whose answers materially affect the result.
-Present one coherent design using the content guidance below. After approval,
-when implementation is already authorized, assess execution topology once. Use
-`k-superpowers:writing-plans` when staged execution, continuity, or delegation
-makes a persistent plan useful; otherwise implement Inline. Without an
-implementation request, stop after the approved design.
+Present one coherent design. Once the design is settled and implementation
+is authorized, implement inline or use `k-superpowers:writing-plans` if a
+plan helps with staging, continuity or delegation.
 
 ### Full
 
@@ -67,47 +63,27 @@ implementation before treating either as the new contract.
 
 ## Design Content
 
-A spec primarily helps engineers understand, confirm, and later maintain the
-proposed system. Assume domain knowledge, but no access to the author's private
-context. Readers should be able to explain the design in their own words and
-understand what they are approving without the agent translating it for them.
+Write for engineers who know the domain but have not seen the conversation.
+Use the conversation language for the design and project conventions for
+code identifiers and comments.
 
-Start with the goal, selected approach, and execution order; label an unsettled
-recommendation as proposed. Put only decision-relevant background after that.
-Explain how the chosen mechanism works before enumerating constraints. A
-concrete scenario or coherent flow can connect who does what, why the choices
-solve the problem, and what happens on failure. Explain unfamiliar terms in
-plain language; avoid making readers reconstruct the design from component
-lists, state names, or prohibitions.
+Lead with the goal, scope, chosen approach and execution order. Label open
+proposals and planned work clearly. Walk through a concrete scenario when it
+helps explain how the mechanism works, why it fits and what happens on failure.
+Include acceptance criteria. Where dependencies or rollout boundaries call
+for stages, explain what each delivers and how to verify it.
 
-For a multi-stage design, keep the main body readable in a few minutes. Cover
-scope, the key mechanism, critical constraints, and acceptance criteria.
-Describe stages where a dependency, rollout boundary, or deliverable makes
-them useful. State what each delivers and how to establish completion.
-Use concrete language. Keep paragraphs that explain the mechanism,
-inform a material choice, or expose a critical boundary. Complexity calls for clearer
-explanation, not exhaustive coverage of every implementation detail.
+Keep the rationale, accepted costs and limits of consequential decisions.
+Revisit alternatives only on request or when new evidence warrants it.
+Explain the risks that affect feasibility, compatibility, safety or migration,
+including release conditions and realistic recovery options. Link detailed
+evidence and keep the conclusions in the body. Leave execution details to
+the plan.
 
-Preserve settled decisions with their known rationale, accepted costs, and
-limits, briefly enough for future maintainers to understand the choice. Revisit
-alternatives only when the user asks or new conflicting evidence warrants it.
-State each material risk and its response once. Keep safety, migration, and
-recovery boundaries that affect implementation explicit, including blocking
-conditions and release criteria where applicable. Brevity must not hide them
-or imply an unsupported rollback path.
-
-Link existing experiment results, source evidence, and detailed exception
-matrices; keep conclusions needed to judge the design in the body. Leave
-implementation-only detail to the relevant planning or implementation work,
-without deferring choices that determine feasibility, safety, or compatibility.
-Avoid source inventories and research dumps, and do not mechanically split out
-more documents just to shorten the main one.
-
-Cut repetition, superseded discussion, and detail that does not support human
-understanding or decisions. A short summary cannot compensate for an unreadable
-body. When asked to be concise, actually remove content and reshape the
-narrative; changing headings or phrasing alone is insufficient.
-Describe unimplemented work as planned, and claim completion only with evidence.
+Self-review once. Can a reader grasp the direction and release conditions
+within a minute, then explain the mechanism, trade-offs and failure boundaries
+after a few minutes with the body? Cut repetition and superseded discussion.
+Resolve contradictions, placeholders and material ambiguities before handoff.
 
 ## Approval Boundary
 
@@ -116,13 +92,3 @@ A later material architecture, scope, dependency, public-contract, compatibility
 or risk decision returns to the user. Approval plus an explicit implementation
 request authorizes in-scope edits, but never Git publication, commits,
 destructive actions, or unrelated changes.
-
-In the single self-review before handoff, remove repetition, placeholders,
-contradictions, and ambiguous material decisions. A reader should understand
-within a minute what will be built, what happens first, how later stages
-proceed, and what permits release. After reading the short body, could an
-engineer explain how the system works, the consequential choices, and its
-failure/recovery boundaries? If not, rewrite the narrative and reduce the
-reading burden while preserving those boundaries. Follow the conversation
-language for user-facing design documents and the project's conventions for
-code identifiers and comments.

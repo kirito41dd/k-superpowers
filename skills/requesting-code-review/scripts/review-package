@@ -2,18 +2,33 @@
 # Build a stable, scoped review snapshot from commits or the current worktree.
 set -euo pipefail
 
-usage() { echo "usage: review-package committed BASE HEAD SCOPE OUT | review-package working-tree BASE SCOPE OUT" >&2; exit 2; }
+usage() {
+  echo "usage: review-package pr TARGET HEAD SCOPE OUT" >&2
+  echo "       review-package committed BASE HEAD SCOPE OUT" >&2
+  echo "       review-package working-tree BASE SCOPE OUT" >&2
+  exit 2
+}
 hash_stream() {
   if command -v sha256sum >/dev/null 2>&1; then sha256sum | cut -d' ' -f1
   elif command -v shasum >/dev/null 2>&1; then shasum -a 256 | cut -d' ' -f1
   else echo "no SHA-256 tool available" >&2; return 2; fi
 }
-hash_file() { hash_stream < "$1"; }
 readlink_exact() { perl -e '$v = readlink($ARGV[0]); defined $v or exit 1; print $v' "$1"; }
+
+# Use the same metadata in the package and both fingerprints. Git records
+# the owner's execute bit, which can differ from the current user's access.
+regular_metadata() {
+  perl -e '
+    my @s = stat $ARGV[0] or die "$ARGV[0]: $!\n";
+    printf "type: regular\nmode: %s\nsize: %d\n", ($s[2] & 0100 ? "100755" : "100644"), $s[7];
+  ' -- "$1" || return 1
+  printf 'sha256: '
+  hash_stream < "$1"
+}
 
 mode=${1:-}
 case "$mode" in
-  committed) [ "$#" -eq 5 ] || usage; base=$2; head=$3; scope_file=$4; out=$5 ;;
+  pr|committed) [ "$#" -eq 5 ] || usage; base=$2; head=$3; scope_file=$4; out=$5 ;;
   working-tree) [ "$#" -eq 4 ] || usage; base=$2; head=HEAD; scope_file=$3; out=$4 ;;
   *) usage ;;
 esac
@@ -25,8 +40,18 @@ out="$out_dir/$(basename "$out")"
 cd "$root"
 export GIT_LITERAL_PATHSPECS=1
 # Pin moving references once so the label and every section describe the same commits.
-base=$(git rev-parse --verify --quiet --end-of-options "$base^{commit}") || { echo "bad BASE" >&2; exit 2; }
+base=$(git rev-parse --verify --quiet --end-of-options "$base^{commit}") || { echo "bad BASE or TARGET" >&2; exit 2; }
 head=$(git rev-parse --verify --quiet --end-of-options "$head^{commit}") || { echo "bad HEAD" >&2; exit 2; }
+if [ "$mode" = pr ]; then
+  # Target-only changes do not belong to the feature. Keep the target ID
+  # for integration checks and use one unambiguous base for every section.
+  target=$base
+  base=$(git merge-base --all "$target" "$head") || { echo "cannot determine PR merge base" >&2; exit 2; }
+  if [[ -z "$base" || "$base" = *$'\n'* ]]; then
+    echo "PR review requires a unique merge base" >&2
+    exit 2
+  fi
+fi
 [ -f "$scope_file" ] || { echo "missing scope" >&2; exit 2; }
 [ -s "$scope_file" ] || { echo "empty scope" >&2; exit 2; }
 last_byte=$(tail -c 1 "$scope_file" | od -An -t u1 | tr -d ' ')
@@ -55,7 +80,7 @@ fingerprint() {
       if [ -L "$root/$path" ]; then
         printf 'symlink\n'; readlink_exact "$root/$path" | wc -c; readlink_exact "$root/$path" | hash_stream
       elif [ -f "$root/$path" ]; then
-        printf 'regular\n'; wc -c < "$root/$path"; hash_file "$root/$path"
+        regular_metadata "$root/$path" || return 1
       else printf 'non-regular\n'; fi
     done < <(git ls-files --others --exclude-standard -z -- "${scope[@]}")
   } | hash_stream
@@ -68,10 +93,11 @@ fi
 {
   echo "# k-superpowers-review-package/v1"; echo
   echo "source: $mode"; echo "base: $base"; echo "head: $head"
+  if [ "$mode" = pr ]; then echo "target: $target"; fi
   echo; echo "## Scope"
   for path in "${scope[@]}"; do printf -- '- `%q`\n' "$path"; done
   echo; echo "## Status"
-  if [ "$mode" = committed ]; then
+  if [ "$mode" != working-tree ]; then
     git diff --name-status "$base" "$head" -- "${scope[@]}"
     echo; echo "## Commits"; git log --oneline "$base..$head" -- "${scope[@]}"
     echo; echo "## Stat"; git diff --stat "$base..$head" -- "${scope[@]}"
@@ -88,7 +114,7 @@ fi
         echo "target-sha256: $(readlink_exact "$root/$path" | hash_stream)"
         echo "content: CANNOT_VERIFY"
       elif [ -f "$root/$path" ]; then
-        echo "type: regular"; echo "size: $(wc -c < "$root/$path" | tr -d ' ')"; echo "sha256: $(hash_file "$root/$path")"
+        regular_metadata "$root/$path"
         if [ ! -s "$root/$path" ] || LC_ALL=C grep -Iq . "$root/$path"; then
           git diff --no-index -- /dev/null "$path" || [ "$?" -eq 1 ]
         else

@@ -33,39 +33,17 @@ human-readable summary and body to the repository's prose language.
   explanation. Keep its invariants clear in source and choose verification
   for the remaining risk. A retained test should make the regression it
   protects clear to the next maintainer.
-- Self-review the actual diff for correctness, scope, maintainability, and
-  verification gaps before reporting.
+- Run focused checks for the remaining risk. Self-review the actual diff for
+  correctness, scope, maintainability and verification gaps before reporting.
 
-## Blocking Judgment
+## Handoff
 
-Use `NEEDS_CONTEXT` for a missing or conflicting material requirement,
-architecture, scope, dependency, public contract, compatibility, risk, or
-authorization decision. Make ordinary local choices yourself.
+Make ordinary local choices yourself. If a material decision or permission
+is missing, identify exactly what the controller needs to resolve. For a
+technical blocker, report what you tried and what would unblock the task.
 
-Use `BLOCKED` when the task is clear but cannot be completed because a required
-tool, environment, external dependency, or in-scope technical path is
-unavailable. Report what was attempted and the concrete unblock condition.
-
-Use `DONE_WITH_CONCERNS` only when implementation is complete but a specific
-residual correctness concern remains. Use `DONE` when your assigned changes,
-checks and handoff are complete. Identify checks left for combined verification.
-
-## Evidence And Report
-
-Run verification proportionate to the approved task and remaining runtime risk.
-Record commands or other evidence, results, relevant warnings/noise, changed
-files, material assumptions, self-review fixes, and any concern or blocker.
-Include the SHA/subject only if an authorized checkpoint was created.
-
-Return a concise result containing:
-
-```text
-Status: DONE | DONE_WITH_CONCERNS | NEEDS_CONTEXT | BLOCKED
-Checkpoint: SHA/subject or NONE
-Verification: evidence summary or NOT_RUN
-Concern: concrete concern or NONE
-Report: report path
-```
-
-The field names aid controller handoff; harmless formatting differences are not
-a task failure when the information is unambiguous.
+Say which files changed, whether the task is complete and what remains for combined
+verification. Include the checks or other evidence, actual results, relevant
+warnings, material assumptions and any specific remaining correctness concern.
+Include the SHA and subject only for an authorized checkpoint, and link a
+separate report if the brief requested one.

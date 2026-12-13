@@ -84,6 +84,9 @@ cat > "$scratch/bin/git" <<'WRAPPER'
 #!/bin/sh
 if [ "$1" = log ]; then
   "$TEST_REAL_GIT" update-ref refs/heads/moving "$TEST_LATER_COMMIT" || exit 1
+elif [ "$1" = status ]; then
+  # Change only the executable bit after the first working-tree fingerprint.
+  chmod u+x 'new [1]' || exit 1
 fi
 exec "$TEST_REAL_GIT" "$@"
 WRAPPER
@@ -94,6 +97,30 @@ grep -Fxq "head: $first" "$scratch/committed.md"
 sed '1,/^## Diff$/d' "$scratch/committed.md" > "$scratch/actual.diff"
 git diff --binary -U10 "$base" "$first" -- a b ':(literal)new [1]' > "$scratch/expected.diff"
 cmp "$scratch/actual.diff" "$scratch/expected.diff"
+
+PATH="$scratch/bin:$PATH" reject "$package" working-tree HEAD "$scratch/scope" "$scratch/unstable.md"
+grep -Fq 'scope changed while packaging' "$scratch/rejection"
+test ! -e "$scratch/unstable.md"
+"$package" working-tree HEAD "$scratch/scope" "$scratch/executable.md"
+grep -Fxq 'mode: 100755' "$scratch/executable.md"
+grep -Fxq 'new file mode 100755' "$scratch/executable.md"
+
+# The target advanced in b while the feature changed a. Only a belongs in
+# the PR, but comparing the two snapshots directly must still include b.
+git switch -qc target "$first"
+printf 'target only\n' >> b
+git commit -qm target -- b
+target=$(git rev-parse HEAD)
+"$package" pr target "$second" "$scratch/scope" "$scratch/pr.md"
+grep -Fxq "target: $target" "$scratch/pr.md"
+grep -Fxq "base: $first" "$scratch/pr.md"
+grep -Fxq "head: $second" "$scratch/pr.md"
+sed '1,/^## Diff$/d' "$scratch/pr.md" > "$scratch/actual.diff"
+git diff --binary -U10 "$first" "$second" -- a b > "$scratch/expected.diff"
+cmp "$scratch/actual.diff" "$scratch/expected.diff"
+"$package" committed target "$second" "$scratch/scope" "$scratch/tips.md"
+grep -Fxq -- '-target only' "$scratch/tips.md"
+git switch -q -
 
 # A scope is a writable file in this checkout. Opening a symlink for writing
 # would modify its target, which can be outside the controller's evidence.

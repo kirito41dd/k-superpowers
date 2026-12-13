@@ -1,14 +1,25 @@
 ---
 name: requesting-code-review
-description: Use when the user or approved plan requests independent code review, or a change carries consequential permission, persistence, cross-module contract, or other costly failure risks
+description: Use when reviewing code, checking readiness to commit or integrate, or assessing changes with costly permission, persistence, cross-module or concurrency risks
 ---
 
-# Requesting Code Review
+# Code Review
 
-Use an independent reviewer when requested by the user or approved plan.
-Also use one for changed permission decisions, persisted-data semantics,
-cross-module contracts, or comparably costly failures such as concurrency
-bugs that can lose work. Judge the changed behavior and its consequences.
+Use [Code Reviewer Guidance](code-reviewer.md) for both direct and independent
+reviews. One reviewer checks the agreed behavior (Spec) and engineering quality
+(Standards). For a readiness check, compare the intended final diff with
+the existing verification and any required independent review. Reuse evidence
+that still applies. For review or readiness alone, report the verdict,
+findings and evidence gaps, then stop. Repairs and Git actions need their
+own authority.
+
+## When to use an independent reviewer
+
+Review directly by default. Use an independent reviewer when the user or
+approved plan requests one, or when the change affects permission decisions,
+persisted-data semantics, cross-module contracts, or comparably costly risks
+such as concurrency bugs that can lose work. Judge the changed behavior and
+its consequences.
 
 A local, understood bug with a reliable reproduction and verified correction
 can finish with self-review. The same applies to routine documentation, glue
@@ -16,97 +27,55 @@ and human-readable log changes with strong evidence. If material uncertainty
 remains, name the question a reviewer can resolve. Missing runtime evidence
 still needs an appropriate check or an explicit limitation.
 
-Independent review requires a reviewer who did not implement the change or
-its fixes. The implementation owner's diff inspection is self-review. If a
-required independent reviewer is unavailable, report the outstanding review
-and the evidence already obtained. Keep acceptance pending.
-
-One reviewer evaluates both axes:
-
-- **Spec:** required, missing, wrong, extra, or incompatible behavior;
-- **Standards:** correctness, project conventions, boundaries, errors/resources,
-  maintainability, core explanations, and verification quality.
+An independent reviewer must have taken no part in implementing the change
+or its fixes. An assigned reviewer performs the review directly. If required
+independent review is unavailable, report the outstanding review and existing
+evidence. Keep acceptance pending.
 
 ## Evidence
 
-Give the reviewer the question, scope, applicable requirements or plan, code
-snapshot or diff, and available verification evidence.
+Identify the question, scope, applicable requirements or plan, code version
+and available verification evidence. Give the same inputs and the shared
+guide to a delegated reviewer.
 
-A reviewer with direct access can inspect the specified version, commit range
-or stable working diff. Use a frozen package when the reviewer needs the diff
-transferred, the tree may move, or the handoff must survive a context change.
+A bug can surface in unchanged code, so it's easy to miss if you only look at the diff.
+
+Review a specified snapshot, commit range or stable working diff directly.
+Freeze a package when transferring the diff, when the tree may move, or when
+the handoff must survive a context change.
 
 ```text
+scripts/review-package pr TARGET HEAD SCOPE_FILE OUTFILE
 scripts/review-package committed BASE HEAD SCOPE_FILE OUTFILE
 scripts/review-package working-tree BASE SCOPE_FILE OUTFILE
 ```
 
-The packager pins both revisions to commit IDs at entry. Bind the verdict to
-the IDs in the package and its reviewed content. For working-tree mode, BASE must resolve to the current HEAD. In both modes
+- For a PR or MR, use `pr`. It pins the target and feature head, then compares
+  their unique merge base to the feature head. If no unique base exists,
+  establish the intended comparison before relying on a diff.
+- Use `committed` to compare two snapshots directly, even on diverged branches.
+- For `working-tree`, BASE must resolve to the current HEAD. A change to an
+  untracked file's executable bit also invalidates the snapshot.
+
 SCOPE_FILE contains sorted, unique repo-relative paths, each terminated by a
-NUL byte. Check that the paths cover the intended change.
+NUL byte. Check that they cover the intended change. Bind the verdict to the
+reviewed content and pinned IDs. Correct any mismatch before relying on it.
 
-A bug can surface in unchanged code, so it's easy to miss if you only look at the diff.
+## Handoff and closure
 
-The agreed scope determines which findings belong in the report. A reviewer
-may inspect callers, nearby implementations, project instructions, and direct
-dependencies to answer a concrete review question. It must not modify files,
-expand the requested scope, or turn unrelated observations into blockers.
+Apply the [review verdict](code-reviewer.md#result). A clean review or minor
+follow-ups need no recheck. For authorized repairs, use
+`k-superpowers:receiving-code-review` to assess findings. Preserve the original
+goal, reviewed version, findings and their disposition in one record.
 
-## Discovery
+After a coherent fix batch, resume the same reviewer for
+[Closure](code-reviewer.md#closure) with the frozen record, final snapshot,
+fix delta and evidence. A replacement needs the complete record. Assess any
+new blocker in that record and recheck accepted fixes there.
 
-One reviewer checks requirements and engineering standards against the agreed
-scope. A clean review ends with the verdict. Report optional observations as
-follow-ups. Give concrete blockers a stable ID, severity, axis, location,
-impact and required correction. Critical and concrete Important issues block.
-Minor observations can accompany acceptance.
-
-For a review-only request, return the verdict and findings. When an authorized
-fix needs rechecking, the controller uses `k-superpowers:receiving-code-review`
-to adjudicate the findings. Preserve the goal, reviewed version, accepted
-blockers and their disposition so the reviewer can verify the fix.
-
-### Closure
-
-After a coherent fix batch, give the same logical reviewer the frozen
-record, final diff/snapshot, fix delta, and evidence. Prefer resuming the same
-reviewer; a replacement must receive the complete record.
-
-Closure checks only:
-
-1. accepted blockers are closed;
-2. the fix did not directly introduce a Critical/Important regression;
-3. final evidence still supports the original goal.
-
-Do not restart Discovery or introduce new preferences. Unresolved original
-blockers, fix-induced Critical/Important regressions, severe security/data-loss/
-authorization defects, or a material scope/architecture/dependency/public
-contract decision block acceptance. Other new observations become follow-ups.
-
-An unresolved blocker prevents acceptance, not already-authorized repair. Continue
-focused fixes and Closure within the same record when scope and authority are
-unchanged, the next step is clear, and code or evidence shows progress. Do not
-restart Discovery or re-ask permission merely because a recheck did not pass.
-Pause affected work only for a material user decision or missing authority,
-essential evidence/access that cannot be obtained within existing authority,
-or repeated attempts without new evidence or progress. Report the concrete
-obstacle; do not treat minor follow-ups as blockers.
-
-## Results
-
-- `PASS`: safe to proceed with no deferred issue;
-- `PASS_WITH_FOLLOWUPS`: safe to proceed with named nonblocking observations;
-- `FIX_REQUIRED`: either phase has blockers that can be corrected within
-  existing authority;
-- `CANNOT_VERIFY`: either phase names the smallest missing evidence; gather it
-  within existing authority when possible;
-- `STOPPED_BLOCKED`: continuation meets a stopping condition above; name what
-  must change before work can resume.
-
-Correct source or evidence mismatches before relying on a verdict.
-`FIX_REQUIRED` or `CANNOT_VERIFY` alone does not revoke implementation authority
-or permit claiming completion.
-
-Use `code-reviewer.md` as adaptable reviewer guidance. Stable IDs and required
-information matter; exact line counts, first characters, wording, and tool-call
-shape do not.
+Continue focused repairs and evidence gathering within existing authority
+while making progress. An open blocker or missing essential evidence prevents
+acceptance but does not revoke repair authority. Pause affected work only
+for a material user decision, missing authority, essential evidence or access
+that cannot be obtained, or repeated attempts without new evidence or
+progress. Name the concrete obstacle.

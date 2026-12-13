@@ -41,8 +41,8 @@ policy, unless project rules deliberately centralize it elsewhere.
 
 ### Application Service
 
-Name operations after business actions such as `completeInvitation` or
-`removeMember`, not table CRUD. The Application Service owns use-case
+Name operations after business actions such as `publishArticle` or
+`archiveDraft`. The Application Service owns use-case
 orchestration, business authorization, idempotency where needed, and the local
 database transaction boundary. One business action either commits its database
 changes together or rolls them back together.
@@ -53,8 +53,8 @@ for a saga or process manager when a workflow spans independent systems.
 
 ### Domain And Owned Persistence
 
-Expose transaction-scoped capabilities with domain meaning, such as activating
-a pending member or releasing a seat. Low-level insert, update, and delete
+Expose transaction-scoped capabilities with domain meaning, such as publishing
+an approved draft. Low-level insert, update, and delete
 operations may exist behind the owning module, but should not let other modules
 bypass its invariants.
 

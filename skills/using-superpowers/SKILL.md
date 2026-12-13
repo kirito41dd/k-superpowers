@@ -36,9 +36,10 @@ skill where applicable. These distinctions matter in daily work:
   and the relevant project check.
 - For substantive Rust edits and reviews, or Rust-specific diagnosis, use
   `k-superpowers:idiomatic-rust`.
-- Use `k-superpowers:requesting-code-review` when the risk or request calls for
-  independent judgment, and `k-superpowers:receiving-code-review` for supplied
-  findings.
+- Use `k-superpowers:requesting-code-review` for code reviews, commit readiness
+  checks and high-risk changes. Review directly unless the request or risk
+  calls for an independent reviewer. Use
+  `k-superpowers:receiving-code-review` for supplied findings.
 
 A request for diagnosis, review, design, or planning alone ends with that
 deliverable. Match completion claims to the final evidence. Use

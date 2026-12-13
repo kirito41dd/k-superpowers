@@ -39,9 +39,9 @@ Skill 文本是给持续进化的智能体使用的行为指导，不以固定�
 - `brainstorming` 用于澄清尚未确定的设计。需要分阶段交付时再写清依赖和验收条件。计划可直接在对话中使用，需要交接或用户要求时再落盘。
 - 人通过 spec 评审和维护行为约定，已有文档优先更新，默认随获准提交的实现交付。Agent 通过 plan 接手依赖、步骤和验证。可参见 [5.5.0 研发工作流设计](docs/superpowers/specs/2026-11-18-development-workflow-design.md)。
 - `type-driven-verification`：采用类型优先、风险驱动验证，并单一拥有测试准入、核心代码与核心测试说明合同。测试优先覆盖稳定领域不变量和不同失败类型，合并等价排列、避免跨层重复与偶然实现耦合；保留的核心测试靠行为化命名和结构表达契约，只为非显然不变量、回归背景、特殊 fixture/顺序或关键断言后果补充说明。
-- `reasoning-based-testing`：从业务预期出发，由不继承主会话的 Agent 沿固定源码的真实调用链发现遗漏、矛盾和错误行为，重点关注事件历史、状态转换、多条读写路径及跨月、到期、迁移、重试。可与运行验证配合，初轮隔离已有结论；问题核实后按授权修复并定向复核。目标是发现缺陷，是否保留单测另由测试准入决定。
+- `reasoning-based-testing`：从业务预期出发，由不继承主会话的 Agent 沿固定源码的真实调用链发现遗漏、矛盾和错误行为，重点关注事件历史、状态转换、多条读写路径及乱序、超时、迁移、重试。可与运行验证配合，初轮隔离已有结论；问题核实后按授权修复并定向复核。目标是发现缺陷，是否保留单测另由测试准入决定。
 - `subagent-driven-development` 默认交付未提交的改动。接口和输入已稳定、读写互不干扰的任务可以在同一工作区并行。主 Agent 统一检查范围、运行集成验证，只有获得授权才提交。独立构建、交付或撤回需要隔离时再用 worktree。
-- `requesting-code-review` 用于明确要求的审查，以及权限、持久化、跨模块契约等失败代价高的变更。可稳定复现、影响局部且已有修复证据的小 bug 可由实现者自审交付。阻断项需要修复时，原 Reviewer 定向复核。
+- `requesting-code-review` 默认由当前 Agent 审查代码。明确要求独立审查或变更失败代价高时，由独立 Reviewer 按同一套标准审查。修复后沿用原记录定向复核。参见 [5.7.0 代码审查设计](docs/superpowers/specs/2026-12-13-code-review-design.md)。
 - `receiving-code-review`：普通反馈核实后按授权修改、验证和反馈，不因收到建议而新建 finding ledger 或 Closure；已有正式 Review 继承原生命周期，修复本身仍按独立 Review trigger 判断。
 - `systematic-debugging`：优先建立 feedback loop，在拥有不变量的边界修复，额外防护只针对独立的剩余风险；无法复现的生产/外部问题允许证据化、带置信度诊断，无验证不声称 fixed，按信息增益而非固定次数停止。
 - `CLAUDE.md`：保留项目核心原则和托管记忆入口；记忆操作规则统一维护在 `.ai/memory/policy.md`。
@@ -70,11 +70,11 @@ Tell me about your superpowers
 
 ### 本地开发安装
 
-如果要直接使用当前 checkout：
+本地安装时，把下文的 `/path/to/k-superpowers` 替换为仓库根目录的绝对路径。
 
 ```json
 {
-  "plugin": ["file:///Users/kirito/my/k-superpowers"]
+  "plugin": ["file:///path/to/k-superpowers"]
 }
 ```
 
@@ -82,7 +82,7 @@ Tell me about your superpowers
 
 ```json
 {
-  "plugin": ["/Users/kirito/my/k-superpowers"]
+  "plugin": ["/path/to/k-superpowers"]
 }
 ```
 
@@ -109,13 +109,13 @@ Git-backed plugin 可能被 OpenCode、Bun 或 lockfile/cache 固定到旧 commi
 Codex app 使用本仓库作为本地 marketplace。添加本地市场时填写仓库根目录：
 
 ```text
-/Users/kirito/my/k-superpowers
+/path/to/k-superpowers
 ```
 
 不要填写 `marketplace.json` 文件路径。Codex app 会读取：
 
 ```text
-/Users/kirito/my/k-superpowers/.agents/plugins/marketplace.json
+/path/to/k-superpowers/.agents/plugins/marketplace.json
 ```
 
 当前 marketplace 暴露的插件是：
@@ -133,7 +133,7 @@ codex plugin list | grep k-superpowers
 预期能看到：
 
 ```text
-k-superpowers@k-superpowers-dev  installed, enabled  5.6.3
+k-superpowers@k-superpowers-dev  installed, enabled  5.7.0
 ```
 
 本地 marketplace 的结构是：
@@ -159,7 +159,7 @@ codex plugin add k-superpowers@k-superpowers-dev
 本仓库根目录同时是 Claude Code 的本地 marketplace（`.claude-plugin/marketplace.json`）。在 Claude Code 中执行：
 
 ```text
-/plugin marketplace add /Users/kirito/my/k-superpowers
+/plugin marketplace add /path/to/k-superpowers
 /plugin install k-superpowers@k-superpowers-dev
 ```
 

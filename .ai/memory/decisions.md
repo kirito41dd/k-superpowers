@@ -32,12 +32,12 @@
 
 - **状态**：有效
 - **范围**：全项目；CLAUDE.md 托管记忆入口、.ai/memory/、README.md 记忆说明
-- **来源**：2026-09-08 用户明确要求跟进 `/Users/kirito/wk/ai-memory-template` 的本次升级；模板 commit `25bde5442025b586b50b5024b95b491a673af444`。
+- **来源**：2026-09-08 用户明确要求升级项目记忆模板，具体规则见 [policy.md](policy.md)。
 - **标签**：#memory #iteration
 - **替代（supersedes）**：[2026-05-21 项目记忆采用渐进式披露](conventions.md#conv-20260521-05)
 
 - **背景**：项目仍使用无托管标记的旧入口、标题锚点和手工热点／标签统计，已实施与记忆有效性混用。
-- **决策**：按 ai-memory-template 的 `25bde5442025b586b50b5024b95b491a673af444` 升级入口和记忆格式；操作规范集中在 [policy.md](policy.md)，保留项目自定义反馈分类。
+- **决策**：按当时的模板升级入口和记忆格式；操作规范集中在 [policy.md](policy.md)，保留项目自定义反馈分类。
 - **理由**：通过稳定 ID、明确来源、适用范围与替代关系按条目检索，减少重复加载和派生索引维护；有效历史知识不因文件变长而被截断归档。
 - **落地**：现有历史条目原位迁移并保留旧标题；本次不归档。写入采用批量确认，自动授权范围为“无”，已有明确授权在其范围内直接执行。
 
@@ -347,7 +347,7 @@
 
 - **背景**：用户希望在 Codex app 中以添加本地市场的方式使用当前 fork 的 skills，并保持插件名为 `k-superpowers`。
 - **选项**：使用全局 `~/.agents/plugins/marketplace.json`；使用仓库根目录作为本地 marketplace；继续仅通过 OpenCode 使用。
-- **决策**：在仓库内维护 `.agents/plugins/marketplace.json`，本地市场目录填写仓库根 `/Users/kirito/my/k-superpowers`；marketplace 条目为 `k-superpowers@k-superpowers-dev`，通过 `plugins/k-superpowers -> ..` 指向当前 checkout。
+- **决策**：在仓库内维护 `.agents/plugins/marketplace.json`，本地市场目录填写仓库根 `/path/to/k-superpowers`；marketplace 条目为 `k-superpowers@k-superpowers-dev`，通过 `plugins/k-superpowers -> ..` 指向当前 checkout。
 - **理由**：Codex app 添加本地 marketplace 时需要目录根包含 `.agents/plugins/marketplace.json`，而不是直接选择 `marketplace.json` 文件；仓库级结构跟随 fork，便于版本化和复用。
 - **影响**：`.agents/plugins/marketplace.json`, `plugins/k-superpowers`, `.codex-plugin/plugin.json`, `README.md`
 - **落地**：已实施。
@@ -383,7 +383,7 @@
 
 - **背景**：用户将 fork 命名为 `k-superpowers`，并明确这是自用版本，需要安装引导指向自己的 fork，而不是上游 marketplace。
 - **选项**：继续使用上游 `superpowers` 安装说明；全生态重命名并发布 marketplace；只维护 OpenCode 的 git/local 安装链路。
-- **决策**：根 `package.json` 改名为 `k-superpowers`，README 和 OpenCode 安装文档使用 `k-superpowers@git+https://github.com/kirito41dd/k-superpowers.git`；本地开发安装使用 `file:///Users/kirito/my/k-superpowers`。
+- **决策**：根 `package.json` 改名为 `k-superpowers`，README 和 OpenCode 安装文档使用 `k-superpowers@git+https://github.com/kirito41dd/k-superpowers.git`；本地开发安装使用 `file:///path/to/k-superpowers`。
 - **理由**：当前主要使用 OpenCode，git-backed plugin 足够满足自用；其它生态 marketplace 需要额外发布流程，暂不扩大范围。
 - **影响**：`package.json`, `README.md`, `docs/README.opencode.md`, `.opencode/INSTALL.md`
 - **落地**：已实施。
@@ -416,7 +416,7 @@
 - **标签**：#memory #fork
 
 - **背景**：用户希望后续持续微调个人 fork，需要项目级长期记忆记录需求、约定、坑点和术语，避免每次重新建立上下文。
-- **选项**：只写中文总览文档；使用 `/Users/kirito/wk/ai-memory-template` 的 `.ai/memory/` 渐进式披露模板；把记忆写进全局 CLAUDE 配置。
+- **选项**：只写中文总览文档；使用 `.ai/memory/` 渐进式披露模板；把记忆写进全局 CLAUDE 配置。
 - **决策**：在本项目内创建 `.ai/memory/`，并在项目 `CLAUDE.md` 追加项目记忆机制入口。
 - **理由**：项目级记忆跟随仓库，适合 fork 内部演进；渐进式披露避免每次加载所有历史；不污染全局配置。
 - **影响**：`.ai/memory/*`, `CLAUDE.md`

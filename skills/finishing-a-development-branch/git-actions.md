@@ -90,7 +90,7 @@ do not assume every remote is GitHub or rely on URL shape alone.
 Write the MR/PR title as a commit subject for the whole change. Check the
 final title against recent commit subjects in the affected module for format
 and language. If the repository uses Conventional Commits, include the type
-and follow its scope convention, e.g. `feat(billing): 支持按月订阅`.
+and follow its scope convention, e.g. `feat(editor): 支持显示行号`.
 Pass this title explicitly when creating the request.
 
 For the first push of a new branch in the same GitLab project, create the merge

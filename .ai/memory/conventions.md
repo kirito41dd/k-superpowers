@@ -192,10 +192,10 @@
 - **来源**：迁移前记录：本仓库 commit `94bb0264f83a54d6b5f31af25ebdf433d14f7fc5` 中 `.ai/memory/conventions.md` 的同名条目；原始对话链接未附。
 - **标签**：#codex #install
 
-- **约定**：Codex app 添加本地市场时填写仓库根目录 `/Users/kirito/my/k-superpowers`，不要填写 `.agents/plugins/marketplace.json` 文件路径；仓库内维护 `.agents/plugins/marketplace.json` 和 `plugins/k-superpowers -> ..`。
+- **约定**：Codex app 添加本地市场时填写仓库根目录 `/path/to/k-superpowers`，不要填写 `.agents/plugins/marketplace.json` 文件路径；仓库内维护 `.agents/plugins/marketplace.json` 和 `plugins/k-superpowers -> ..`。
 - **理由**：Codex app 要求 local marketplace source 是目录，且目录根需要包含 `.agents/plugins/marketplace.json`；直接选择 JSON 文件或 `~/.agents/plugins` 会报 marketplace manifest 不支持或列表为空。
-- **反例**：把 `/Users/kirito/.agents/plugins/marketplace.json` 或 `/Users/kirito/.agents/plugins` 作为 Codex app 本地市场。
-- **正例**：添加 `/Users/kirito/my/k-superpowers`，安装 `k-superpowers@k-superpowers-dev`，用 `codex plugin list | grep k-superpowers` 验证 `installed, enabled`。
+- **反例**：把 `~/.agents/plugins/marketplace.json` 或 `~/.agents/plugins` 作为 Codex app 本地市场。
+- **正例**：添加 `/path/to/k-superpowers`，安装 `k-superpowers@k-superpowers-dev`，用 `codex plugin list | grep k-superpowers` 验证 `installed, enabled`。
 
 ---
 
@@ -229,7 +229,7 @@
 - **约定**：本 fork 的安装引导优先维护 OpenCode 的 git-backed plugin、本地路径安装，以及 Codex app 的仓库级本地 marketplace；Claude Code、Cursor、Gemini 等 marketplace manifest 暂不作为主要安装方式，不做批量重命名。
 - **理由**：这是自用 fork，当前主要在 OpenCode 使用；全生态改名会引入发布、manifest、测试和 marketplace 维护成本。
 - **反例**：一次性把 `.claude-plugin`、`.codex-plugin`、`.cursor-plugin`、`gemini-extension.json` 全部改名但没有对应发布链路。
-- **正例**：README 明确推荐 OpenCode 使用 `k-superpowers@git+https://github.com/kirito41dd/k-superpowers.git` 或 `file:///Users/kirito/my/k-superpowers`，Codex app 本地市场添加 `/Users/kirito/my/k-superpowers`。
+- **正例**：README 明确推荐 OpenCode 使用 `k-superpowers@git+https://github.com/kirito41dd/k-superpowers.git` 或 `file:///path/to/k-superpowers`，Codex app 本地市场添加 `/path/to/k-superpowers`。
 
 ---
 

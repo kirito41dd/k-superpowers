@@ -32,13 +32,13 @@ Give each case a stable ID and enough information to derive the outcome:
 - Preconditions and relevant history, including reachable initial state.
 - Inputs, operations, or events in order; time zone, boundary inclusivity, and
   observation times where they matter.
-- Expected state, response, amount, and invariants, including what must remain
-  unchanged. Show intermediate balances or states when they clarify the risk.
+- Expected state, response and invariants, including what must remain
+  unchanged. Show intermediate values when they clarify the risk.
 
 Select normal, boundary, failure, replay, and recovery cases according to the
 actual risk; there is no required count or exhaustive permutation matrix.
-Include relevant histories such as previously assigned but now released, and
-observable read paths as well as successful writes. Distinguish already
+Consider how different histories can lead to the same apparent state.
+Check observable reads as well as successful writes. Distinguish already
 supported behavior from future requirements and out-of-scope operations.
 
 ## Isolate The First Pass
@@ -148,6 +148,5 @@ owned by `k-superpowers:requesting-code-review`; reuse relevant evidence while
 covering any remaining required scope. Deployment, production access, Git
 operations, and destructive cleanup retain their normal authorization boundaries.
 
-For an illustrative normal timeline and reported real-use findings, read
-[contract-month-example.md](contract-month-example.md). Its known findings are
-authoring context, not input for an independent first pass on that case.
+The [fictional autosave example](autosave-example.md) illustrates event order,
+retries and evidence gaps. Keep its analysis out of the independent first pass.
