@@ -18,10 +18,9 @@ Before editing a newly discovered shared input, coordinate with the controller.
 In an isolated checkout, create a local checkpoint only when the user authorized
 it and the brief assigned it to you. Protect pre-existing work.
 
-For an authorized checkpoint, write the message in the repository's established language
-and format, using project instructions and recent comparable commits as
-evidence. Preserve structural prefixes such as `feat:` while matching the
-human-readable summary and body to the repository's prose language.
+For an authorized checkpoint, verify the assigned checkout and HEAD.
+Follow [Repository Voice](../finishing-a-development-branch/git-actions.md#repository-voice)
+for the target project's commit language and format.
 
 ## Implementation
 

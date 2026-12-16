@@ -5,43 +5,41 @@ description: Use when starting any conversation
 
 # Choosing a skill
 
+When starting repository work or switching targets, recheck the applicable
+instructions, conventions and authorization. Match comments, docs and commits
+to the target project's examples, regardless of chat language or prior projects.
+
 <SUBAGENT-STOP>
-A delegate with a focused brief can start from that brief.
+Delegates can start from their brief.
 </SUBAGENT-STOP>
 
-Answer ordinary questions directly. For inspection, explain what you find.
-A clear, bounded implementation request authorizes local edits in the current
-workspace. Inspect existing changes, implement, and verify the result. Ask
-only about unresolved choices that materially affect the outcome. Git commits,
-publication and destructive actions require their own authority.
+Answer ordinary questions directly. For inspection, diagnosis, review,
+design or planning alone, stop at the requested result.
 
-SDD means spec-driven development. Use the agreed behavior to guide implementation
-and verification, whether one agent implements it or several share the work.
-Even on a direct edit, [record a changed contract or consequential design
-decision](../brainstorming/SKILL.md#maintaining-a-spec) where maintainers will
-look for it. A fix that restores documented behavior can use the existing spec
-as its acceptance criterion.
+Clear implementation requests authorize scoped local edits. Check existing
+changes, implement and verify. Ask only about unresolved material decisions.
+Commits, publication and destructive actions need separate authorization.
+Report only what current evidence supports.
 
-Choose the skill that serves the requested outcome. Use an explicitly named
-skill where applicable. These distinctions matter in daily work:
+Implement and verify against agreed behavior (spec-driven development, SDD).
+[Record contract changes and consequential decisions](../brainstorming/SKILL.md#maintaining-a-spec)
+even for small edits. Verify fixes against the existing spec when applicable.
 
-- Explore an unsettled design with `k-superpowers:brainstorming`.
-- Investigate a symptom with `k-superpowers:systematic-debugging`. To trace
-  expected business cases independently against source, use `k-superpowers:reasoning-based-testing`.
-- Use `k-superpowers:writing-plans` for a requested plan or useful handoff.
-  For an approved plan, use `k-superpowers:executing-plans` when working inline
-  or `k-superpowers:subagent-driven-development` when delegating implementation.
-- For consequential code, use `k-superpowers:type-driven-verification` before
-  editing. A developer-log wording change usually needs just diff inspection
-  and the relevant project check.
-- For substantive Rust edits and reviews, or Rust-specific diagnosis, use
-  `k-superpowers:idiomatic-rust`.
-- Use `k-superpowers:requesting-code-review` for code reviews, commit readiness
-  checks and high-risk changes. Review directly unless the request or risk
-  calls for an independent reviewer. Use
-  `k-superpowers:receiving-code-review` for supplied findings.
+Use explicitly requested skills where applicable.
 
-A request for diagnosis, review, design, or planning alone ends with that
-deliverable. Match completion claims to the final evidence. Use
-`k-superpowers:finishing-a-development-branch` for a requested Git action,
-including freeing disk space by cleaning up unused worktrees.
+- `k-superpowers:brainstorming` for open design questions.
+- `k-superpowers:systematic-debugging` for symptoms, `k-superpowers:reasoning-based-testing`
+  for independent checks of expected behavior against source.
+- `k-superpowers:writing-plans` for requested plans or handoffs. Execute approved
+  plans inline with `k-superpowers:executing-plans` or delegate with
+  `k-superpowers:subagent-driven-development`.
+- `k-superpowers:type-driven-verification` before consequential code edits.
+  Developer log wording usually needs only a diff review and a focused check.
+- `k-superpowers:idiomatic-rust` for substantive Rust edits and reviews or
+  Rust-specific diagnosis.
+- `k-superpowers:requesting-code-review` for reviews, commit readiness and
+  high-risk changes. Review directly unless the risk or request calls for
+  an independent reviewer.
+  Use `k-superpowers:receiving-code-review` for supplied findings.
+- `k-superpowers:finishing-a-development-branch` for requested Git actions,
+  including cleanup of unused worktrees.

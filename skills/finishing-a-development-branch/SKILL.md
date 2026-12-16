@@ -7,8 +7,9 @@ description: Use when the user requests a local commit, merge, PR or MR, branch 
 
 ## Entry Gate
 
-Start from the requested action. Identify the branch or detached HEAD and the
-base, workspace, ownership, and change scope relevant to that action.
+Before acting, verify the repository, worktree and branch or detached HEAD
+against the request. Check ownership and scope. For a contribution, distinguish
+the source branch and push remote from the receiving project and base branch.
 
 Before `COMMIT`, `MERGE`, or `PR`, confirm the final diff has supporting
 verification. Reuse current evidence or obtain the missing checks. Apply

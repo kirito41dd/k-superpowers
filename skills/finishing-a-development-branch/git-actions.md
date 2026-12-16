@@ -5,14 +5,15 @@ values; never infer authorization for another action.
 
 ## Repository Voice
 
-Before composing an authorized commit message or review request, follow the
-repository's established language and message format. Infer them from explicit
-project instructions first, then repository templates and recent comparable
-human-authored commits or review requests. Preserve structural conventions such
-as Conventional Commit prefixes while matching the human-readable summary and
-body to the repository's prose language. When evidence is mixed, use the
-strongest comparable repository signal; use the user's language only when
-repository evidence is absent.
+For commits and review requests, follow the target project's instructions,
+contribution guide and applicable templates. When contributing upstream
+from a fork, apply upstream conventions from the first local commit.
+
+Where guidance is silent, match the language and format of recent comparable
+human-authored work. For commit subjects and bodies, look at the affected
+module on the target branch. For review descriptions, look at similar
+requests in the receiving project. Use personal defaults only when the
+project offers no evidence.
 
 ## COMMIT
 
@@ -127,11 +128,10 @@ a GitHub pull request or GitLab merge request. Determine the provider from
 repository configuration, remote context, and available authenticated tools;
 do not assume every remote is GitHub or rely on URL shape alone.
 
-Write the MR/PR title as a commit subject for the whole change. Check the
-final title against recent commit subjects in the affected module for format
-and language. If the repository uses Conventional Commits, include the type
-and follow its scope convention, e.g. `feat(editor): 支持显示行号`.
-Pass this title explicitly when creating the request.
+Follow explicit MR/PR title rules. Otherwise write a commit subject for
+the whole change, matching the target module's recent subjects in language
+and format. For Conventional Commits, include the type and follow the
+project's scope convention. Pass the title explicitly when creating the request.
 
 For the first push of a new branch in the same GitLab project, create the merge
 request with GitLab push options before looking for or invoking `glab`:

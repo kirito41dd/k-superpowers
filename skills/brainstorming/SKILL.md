@@ -64,8 +64,9 @@ implementation before treating either as the new contract.
 ## Design Content
 
 Write for engineers who know the domain but have not seen the conversation.
-Use the conversation language for the design and project conventions for
-code identifiers and comments.
+Discuss the design in the user's language. For a spec that will live in
+the repository, follow the target project's guidance and comparable docs.
+Match identifiers and comments to the surrounding code.
 
 Lead with the goal, scope, chosen approach and execution order. Label open
 proposals and planned work clearly. Walk through a concrete scenario when it
